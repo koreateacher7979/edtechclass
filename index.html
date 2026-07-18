@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 에듀테크 연수 대시보드 (Live)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0f172a; /* 첨단 느낌의 Dark Base */
+            color: #f8fafc;
+        }
+        
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Sync Indicator Animation */
+        @keyframes pulse-sync {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .sync-active {
+            animation: pulse-sync 2s infinite;
+        }
+
+        /* Marquee Simulator */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee linear infinite;
+            font-weight: 800;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        .blink-effect {
+            animation: blinker 1s linear infinite;
+        }
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        /* QR Code Canvas Styling */
+        canvas.qr-canvas {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 0.5rem;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="bg-indigo-600/20 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/30 flex-shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 mb-1">
+                            <h1 class="text-xl md:text-2xl font-bold text-white tracking-tight">스마트 에듀테크 연수 Live</h1>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-md border border-slate-700 w-fit font-medium tracking-wide">개발자: 가치있는 미래교육 연구소 대표 김병찬</span>
+                        </div>
+                        <p class="text-xs text-slate-400">AI와 클라우드로 완성하는 내 손안의 스마트 업무 혁신 🚀</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <!-- Real-time Sync Status -->
+                    <div class="hidden sm:flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium">
+                        <div id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-green-500 sync-active"></div>
+                        <span id="sync-text" class="text-slate-300">시트 동기화 됨 (5초)</span>
+                    </div>
+                    
+                    <!-- Admin Button -->
+                    <button onclick="openAdminAuth()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 p-2.5 rounded-xl transition-all hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-7 space-y-6">
+            
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-list-check mr-2 text-indigo-400"></i>실시간 실습 커리큘럼</h2>
+                <span class="text-xs font-medium bg-indigo-900/50 text-indigo-300 border border-indigo-800 px-3 py-1.5 rounded-full">스마트폰 카메라로 스캔하세요</span>
+            </div>
+            
+            <!-- 1교시 -->
+            <div class="glass-panel rounded-2xl p-6 transition-all hover:border-slate-600 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-bl-full -z-10 group-hover:bg-blue-500/20 transition-colors"></div>
+                <div class="flex items-start gap-4 mb-5">
+                    <div class="bg-blue-500/20 text-blue-400 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl flex-shrink-0 border border-blue-500/30">1</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">모바일 클라우드로 끝내는 스마트 자료 수집</h3>
+                        <p class="text-slate-400 text-sm">구글 공유 드라이브와 OneDrive 파일요청 기능을 체험합니다.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Google Drive Area -->
+                    <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700 flex flex-col items-center text-center gap-3">
+                        <h4 class="font-bold text-sm text-slate-200"><i class="fa-brands fa-google-drive text-green-400 mr-1.5"></i>구글 공유 드라이브</h4>
+                        <div class="bg-white p-2 rounded-xl shadow-inner w-32 h-32 flex items-center justify-center relative group cursor-pointer hover:shadow-lg transition-all hover:scale-105 duration-300" onclick="openQRModal('drive', '구글 공유 드라이브')" title="클릭하여 QR코드 확대하기">
+                            <!-- QR Canvas -->
+                            <canvas id="qr-drive" class="qr-canvas"></canvas>
+                            <!-- Hover Overlay -->
+                            <div class="absolute inset-0 bg-slate-900/60 rounded-xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                                <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl mb-1"></i>
+                                <span class="text-white text-[11px] font-bold">확대하기</span>
+                            </div>
+                        </div>
+                        <a id="btn-drive" href="#" target="_blank" class="w-full bg-slate-700 hover:bg-green-600 hover:border-green-500 border border-slate-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                            <span>접속하기</span><i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i>
+                        </a>
+                        <p class="text-[10px] text-slate-400">강사 사진을 찍어 업로드해보세요</p>
+                    </div>
+
+                    <!-- OneDrive Area -->
+                    <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700 flex flex-col items-center text-center gap-3">
+                        <h4 class="font-bold text-sm text-slate-200"><i class="fa-solid fa-cloud-arrow-up text-blue-400 mr-1.5"></i>OneDrive 파일 요청</h4>
+                        <div class="bg-white p-2 rounded-xl shadow-inner w-32 h-32 flex items-center justify-center relative group cursor-pointer hover:shadow-lg transition-all hover:scale-105 duration-300" onclick="openQRModal('onedrive', 'OneDrive 파일 요청')" title="클릭하여 QR코드 확대하기">
+                            <!-- QR Canvas -->
+                            <canvas id="qr-onedrive" class="qr-canvas"></canvas>
+                            <!-- Hover Overlay -->
+                            <div class="absolute inset-0 bg-slate-900/60 rounded-xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                                <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl mb-1"></i>
+                                <span class="text-white text-[11px] font-bold">확대하기</span>
+                            </div>
+                        </div>
+                        <a id="btn-onedrive" href="#" target="_blank" class="w-full bg-slate-700 hover:bg-blue-600 hover:border-blue-500 border border-slate-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                            <span>접속하기</span><i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i>
+                        </a>
+                        <p class="text-[10px] text-slate-400">로그인 없이 파일만 안전하게 제출</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2교시 -->
+            <div class="glass-panel rounded-2xl p-6 transition-all hover:border-slate-600 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-bl-full -z-10 group-hover:bg-purple-500/20 transition-colors"></div>
+                <div class="flex items-start gap-4 mb-5">
+                    <div class="bg-purple-500/20 text-purple-400 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl flex-shrink-0 border border-purple-500/30">2</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">내 손안의 AI 비서, Gemini Gems 실습</h3>
+                        <p class="text-slate-400 text-sm">내 업무 스타일에 딱 맞춘 나만의 맞춤형 AI 챗봇을 체험합니다.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700 flex flex-col sm:flex-row items-center gap-5">
+                    <div class="bg-white p-2 rounded-xl shadow-inner w-32 h-32 flex-shrink-0 relative group cursor-pointer hover:shadow-lg transition-all hover:scale-105 duration-300" onclick="openQRModal('gem', '민원대응 도우미')" title="클릭하여 QR코드 확대하기">
+                        <canvas id="qr-gem" class="qr-canvas"></canvas>
+                        <!-- Hover Overlay -->
+                        <div class="absolute inset-0 bg-slate-900/60 rounded-xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                            <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl mb-1"></i>
+                            <span class="text-white text-[11px] font-bold">확대하기</span>
+                        </div>
+                    </div>
+                    <div class="flex-grow w-full space-y-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-purple-900/50 text-purple-300 border border-purple-700 text-xs px-2 py-0.5 rounded">시연용 샘플</span>
+                            <h4 class="font-bold text-slate-200">민원대응 도우미</h4>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            까다로운 학교 민원 전화나 문의에 대해 공감하면서도 규정에 맞는 친절한 답변 시나리오를 작성해주는 맞춤형 챗봇입니다. 스캔하여 바로 대화를 시작해보세요.
+                        </p>
+                        <a id="btn-gem" href="#" target="_blank" class="inline-flex w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold py-2.5 px-5 rounded-lg transition-colors items-center justify-center gap-2">
+                            <i class="fa-solid fa-robot"></i> GEM 샘플 바로가기
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-4 bg-slate-900/80 rounded-xl p-4 border border-slate-700 relative">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-slate-300"><i class="fa-solid fa-terminal text-purple-400 mr-1.5"></i>GEM 프롬프트 예시</span>
+                        <button onclick="copyPrompt('gem-prompt', event)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-600 transition-colors flex items-center gap-1.5 focus:outline-none">
+                            <i class="fa-regular fa-copy"></i><span>복사하기</span>
+                        </button>
+                    </div>
+                    <pre class="bg-black/50 p-4 rounded-lg overflow-x-auto border border-slate-800"><code id="gem-prompt" class="text-sm text-emerald-400 font-mono whitespace-pre-wrap">데이터를 불러오는 중입니다...</code></pre>
+                </div>
+            </div>
+
+            <!-- 3교시 -->
+            <div class="glass-panel rounded-2xl p-6 transition-all hover:border-slate-600 relative overflow-hidden group border-indigo-500/30 border-2">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-bl-full -z-10 group-hover:bg-indigo-500/20 transition-colors"></div>
+                
+                <div class="absolute top-4 right-4 flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+                </div>
+
+                <div class="flex items-start gap-4 mb-5">
+                    <div class="bg-indigo-500 text-white w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl flex-shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.5)]">3</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">제미나이 캔바스 & 바이브코딩 단일앱 체험</h3>
+                        <p class="text-slate-400 text-sm">코딩 없이 말로 만든 '모바일 전광판 앱'을 직접 구동해봅니다.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-slate-800 to-indigo-900/30 rounded-xl p-4 border border-indigo-500/30 flex flex-col sm:flex-row items-center gap-5">
+                    <div class="bg-white p-2 rounded-xl shadow-[0_0_20px_rgba(99,102,241,0.3)] w-32 h-32 flex-shrink-0 relative group cursor-pointer hover:shadow-lg transition-all hover:scale-105 duration-300" onclick="openQRModal('marquee', '🏫 행사 안내용 전광판 앱')" title="클릭하여 QR코드 확대하기">
+                        <canvas id="qr-marquee" class="qr-canvas"></canvas>
+                        <!-- Hover Overlay -->
+                        <div class="absolute inset-0 bg-slate-900/60 rounded-xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                            <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl mb-1"></i>
+                            <span class="text-white text-[11px] font-bold">확대하기</span>
+                        </div>
+                    </div>
+                    <div class="flex-grow w-full space-y-3">
+                        <h4 class="font-bold text-indigo-300 text-lg">🏫 행사 안내용 전광판 앱</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            설치나 가입 없이 웹 링크 하나로 스마트폰을 전광판으로 만들어줍니다. QR을 스캔하여 내 폰에서 원하는 문구를 입력해보세요!
+                        </p>
+                        <a id="btn-marquee" href="#" target="_blank" class="inline-flex w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-3 px-6 rounded-lg transition-all hover:shadow-[0_0_15px_rgba(99,102,241,0.6)] items-center justify-center gap-2">
+                            <i class="fa-solid fa-mobile-screen-button"></i> 전광판 앱 열기
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-4 bg-slate-900/80 rounded-xl p-4 border border-slate-700 relative border-indigo-500/20 border-l-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-slate-300"><i class="fa-solid fa-code text-indigo-400 mr-1.5"></i>바이브코딩 프롬프트 예시</span>
+                        <button onclick="copyPrompt('marquee-prompt', event)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-600 transition-colors flex items-center gap-1.5 focus:outline-none">
+                            <i class="fa-regular fa-copy"></i><span>복사하기</span>
+                        </button>
+                    </div>
+                    <pre class="bg-black/50 p-4 rounded-lg overflow-x-auto border border-slate-800"><code id="marquee-prompt" class="text-sm text-indigo-300 font-mono whitespace-pre-wrap">데이터를 불러오는 중입니다...</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5">
+            <div class="sticky top-24 space-y-6">
+                
+                <div class="glass-panel rounded-3xl overflow-hidden border border-slate-700 shadow-2xl">
+                    <div class="bg-slate-900 text-white p-4 flex justify-between items-center border-b border-slate-700">
+                        <div>
+                            <span class="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider mb-1 inline-block border border-emerald-500/30">Live Preview</span>
+                            <h3 class="font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-emerald-400"></i>바이브코딩 시뮬레이터</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-5 bg-slate-800 border-b border-slate-700">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1.5">안내 문구 테스트</label>
+                                <input type="text" id="signText" value="환영합니다! 스마트 에듀테크 연수" class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 mb-1.5">배경 색상</label>
+                                    <input type="color" id="bgColor" value="#000000" class="w-full h-8 rounded cursor-pointer border-0 p-0 bg-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 mb-1.5">글자 색상</label>
+                                    <input type="color" id="textColor" value="#fde047" class="w-full h-8 rounded cursor-pointer border-0 p-0 bg-transparent">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- App Simulator (Landscape Smartphone) -->
+                    <div class="p-6 bg-slate-950 flex justify-center items-center">
+                        <div class="w-full relative">
+                            <div class="aspect-[21/9] rounded-2xl bg-black border-[4px] border-slate-700 relative overflow-hidden flex items-center justify-center shadow-2xl">
+                                <!-- Notch -->
+                                <div class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-1/3 bg-slate-700 rounded-r-xl z-20"></div>
+                                
+                                <!-- Screen -->
+                                <div id="appScreen" class="w-full h-full bg-black flex items-center justify-center relative overflow-hidden">
+                                    <div class="marquee-container w-full h-full flex items-center">
+                                        <span id="marqueeText" class="marquee-text text-[clamp(1.5rem,4vw,3rem)] text-yellow-300" style="animation-duration: 6s;">
+                                            환영합니다! 스마트 에듀테크 연수
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border border-slate-700 flex items-start gap-3 text-sm">
+                    <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5"></i>
+                    <p class="text-slate-300 leading-relaxed">
+                        실제 앱은 좌측 3교시 영역의 <strong class="text-white">전광판 앱 열기</strong> 버튼이나 QR코드를 통해 스마트폰에서 브라우저 전체화면으로 실행됩니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Zoom Modal -->
+    <div id="qrZoomModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] hidden flex items-center justify-center opacity-0 transition-opacity duration-300" onclick="closeQRModal()">
+        <div class="relative w-[90vw] max-w-[420px] p-6 flex flex-col items-center transform scale-95 transition-transform duration-300" id="qrZoomBox" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeQRModal()" class="absolute -top-12 right-0 text-slate-400 hover:text-white transition-colors focus:outline-none">
+                <i class="fa-solid fa-xmark text-4xl"></i>
+            </button>
+            
+            <!-- QR Display -->
+            <div class="bg-white p-6 rounded-3xl w-full aspect-square flex items-center justify-center shadow-[0_0_50px_rgba(99,102,241,0.2)] relative overflow-hidden">
+                <!-- Scanning line animation -->
+                <div class="absolute top-0 left-0 w-full h-3 bg-indigo-500/50 rounded-full blur-[2px] shadow-[0_0_20px_rgba(99,102,241,0.8)] animate-[scan_2.5s_ease-in-out_infinite] z-10 hidden" id="scanLine"></div>
+                <!-- High-res Canvas -->
+                <canvas id="qr-zoomed" class="w-full h-full"></canvas>
+            </div>
+            
+            <!-- Title -->
+            <div class="mt-8 text-center w-full">
+                <span class="inline-block px-3 py-1.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full text-xs font-bold mb-3">
+                    <i class="fa-solid fa-camera mr-1.5"></i>스마트폰 카메라로 스캔하세요
+                </span>
+                <h3 id="qrZoomTitle" class="text-white text-2xl font-bold tracking-tight"></h3>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        /* QR Code 스캐닝 효과 애니메이션 */
+        @keyframes scan {
+            0% { top: 5%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 95%; opacity: 0; }
+        }
+    </style>
+
+    <!-- Admin Auth Modal -->
+    <div id="adminAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-800 border border-slate-700 p-8 rounded-2xl shadow-2xl w-full max-w-sm transform scale-95 transition-transform duration-300" id="authBox">
+            <h3 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-lock mr-2 text-indigo-400"></i>관리자 인증</h3>
+            <p class="text-sm text-slate-400 mb-6">설정 시트에 등록된 PIN 번호를 입력하세요.</p>
+            
+            <input type="password" id="pinInput" placeholder="인증번호 4자리" class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-xl text-white font-mono tracking-widest text-center text-lg mb-4 focus:ring-2 focus:ring-indigo-500 outline-none">
+            
+            <div class="flex gap-3">
+                <button onclick="closeModals()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-2.5 rounded-xl transition-colors">취소</button>
+                <button onclick="verifyPin()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-xl transition-colors">확인</button>
+            </div>
+            <p id="pinError" class="text-red-400 text-xs text-center mt-3 hidden">비밀번호가 일치하지 않습니다.</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div id="adminDashModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col" id="dashBox">
+            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-900/50 rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-database mr-2 text-emerald-400"></i>데이터 연동 관리자</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-5">
+                <div class="bg-blue-900/20 border border-blue-500/30 rounded-xl p-4 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-exclamation text-blue-400 mt-0.5"></i>
+                    <div>
+                        <p class="text-sm text-blue-100 font-medium">실시간 동기화(5초) 작동 중</p>
+                        <p class="text-xs text-blue-300/80 mt-1">이 대시보드는 백엔드 DB 없이 프론트엔드로 구동됩니다. 완벽한 실시간 반영을 위해 링크 수정은 원본 구글 스프레드시트에서 직접 진행해 주세요.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">1교시: 구글 드라이브 링크</label>
+                        <input type="text" id="admin-drive" readonly class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-300 opacity-70">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">1교시: 원드라이브 링크</label>
+                        <input type="text" id="admin-onedrive" readonly class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-300 opacity-70">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">2교시: GEM 샘플 링크</label>
+                        <input type="text" id="admin-gem" readonly class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-300 opacity-70">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">3교시: 전광판 앱 링크</label>
+                        <input type="text" id="admin-marquee" readonly class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-300 opacity-70">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-slate-700 bg-slate-900/50 rounded-b-2xl">
+                <a href="https://docs.google.com/spreadsheets/d/1McUo3oV9EXXtBi_Y1TJB5Cg7vzmYA50Zd7H-kZFBt0c/edit" target="_blank" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-emerald-900/20">
+                    <i class="fa-solid fa-table-list"></i> 원본 구글 스프레드시트 열어 수정하기
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data State
+        const SHEET_ID = '1McUo3oV9EXXtBi_Y1TJB5Cg7vzmYA50Zd7H-kZFBt0c';
+        let currentData = {
+            adminPin: '1234', // default fallback
+            drive: '',
+            onedrive: '',
+            gem: '',
+            marquee: '',
+            gemPrompt: '',
+            marqueePrompt: ''
+        };
+        
+        let qriousInstances = {
+            drive: null,
+            onedrive: null,
+            gem: null,
+            marquee: null
+        };
+
+        // Custom CSV Parser for Google Sheets gviz output
+        function parseCSV(text) {
+            if (!text) return [];
+            const rows = [];
+            let currentRow = [];
+            let currentCell = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                if (char === '"') {
+                    if (inQuotes && text[i + 1] === '"') {
+                        // 연속된 큰따옴표는 하나의 큰따옴표로 처리
+                        currentCell += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    currentRow.push(currentCell);
+                    currentCell = '';
+                } else if (char === '\n' && !inQuotes) {
+                    currentRow.push(currentCell);
+                    rows.push(currentRow);
+                    currentRow = [];
+                    currentCell = '';
+                } else if (char === '\r') {
+                    // 캐리지 리턴 무시
+                } else {
+                    currentCell += char;
+                }
+            }
+            if (currentCell !== '' || currentRow.length > 0) {
+                currentRow.push(currentCell);
+                rows.push(currentRow);
+            }
+            return rows;
+        }
+
+        async function fetchSheetData(sheetName) {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const text = await response.text();
+                return parseCSV(text);
+            } catch (error) {
+                console.error(`Error fetching sheet ${sheetName}:`, error);
+                return null;
+            }
+        }
+
+        async function syncData() {
+            const dot = document.getElementById('sync-dot');
+            const statusTxt = document.getElementById('sync-text');
+            
+            try {
+                // Fetch all sheets concurrently
+                const [sheetSettings, sheet1, sheet2, sheet3] = await Promise.all([
+                    fetchSheetData('설정'),
+                    fetchSheetData('1교시'),
+                    fetchSheetData('2교시'),
+                    fetchSheetData('3교시')
+                ]);
+
+                // Extract data based on prompt requirements (0-indexed)
+                // 설정 A2 = Row 2(index 1), Col A(index 0)
+                const newPin = sheetSettings?.[1]?.[0] || sheetSettings?.[0]?.[0] || '1234'; 
+                
+                // 1교시 B1 = Row 1(index 0), Col B(index 1)
+                const newDrive = sheet1?.[0]?.[1] || '';
+                // 1교시 B2 = Row 2(index 1), Col B(index 1)
+                const newOnedrive = sheet1?.[1]?.[1] || '';
+                
+                // 2교시 B1
+                const newGem = sheet2?.[0]?.[1] || '';
+                
+                // 3교시 B1
+                const newMarquee = sheet3?.[0]?.[1] || '';
+
+                // 2교시 B2 (Row 2, Col B)
+                let newGemPrompt = sheet2?.[1]?.[1] || '프롬프트 데이터가 없습니다.';
+                // 3교시 B2 (Row 2, Col B)
+                let newMarqueePrompt = sheet3?.[1]?.[1] || '프롬프트 데이터가 없습니다.';
+                
+                // 줄바꿈 문자열(\n)을 실제 줄바꿈으로 치환 
+                newGemPrompt = newGemPrompt.replace(/\\n/g, '\n');
+                newMarqueePrompt = newMarqueePrompt.replace(/\\n/g, '\n');
+
+                const newData = {
+                    adminPin: newPin,
+                    drive: newDrive,
+                    onedrive: newOnedrive,
+                    gem: newGem,
+                    marquee: newMarquee,
+                    gemPrompt: newGemPrompt,
+                    marqueePrompt: newMarqueePrompt
+                };
+
+                updateUI(newData);
+                currentData = newData;
+
+                // Success UI Update
+                dot.classList.add('sync-active');
+                dot.classList.replace('bg-red-500', 'bg-green-500');
+                statusTxt.textContent = "시트 동기화 됨 (5초)";
+                
+            } catch (error) {
+                // Error UI Update
+                dot.classList.remove('sync-active');
+                dot.classList.replace('bg-green-500', 'bg-red-500');
+                statusTxt.textContent = "동기화 실패 (권한 확인)";
+            }
+        }
+
+        function generateQR(id, link) {
+            const canvas = document.getElementById(`qr-${id}`);
+            if (!qriousInstances[id]) {
+                qriousInstances[id] = new QRious({
+                    element: canvas,
+                    size: 250,
+                    value: link || 'https://google.com',
+                    backgroundAlpha: 0,
+                    foreground: '#1e293b' // dark slate for contrast on white
+                });
+            } else {
+                qriousInstances[id].value = link || 'https://google.com';
+            }
+        }
+
+        function updateUI(newData) {
+            const keys = ['drive', 'onedrive', 'gem', 'marquee'];
+            
+            keys.forEach(key => {
+                if (newData[key] !== currentData[key]) {
+                    const btn = document.getElementById(`btn-${key}`);
+                    if (btn) {
+                        btn.href = newData[key] || '#';
+                        if(!newData[key]) btn.classList.add('opacity-50', 'pointer-events-none');
+                        else btn.classList.remove('opacity-50', 'pointer-events-none');
+                    }
+                    generateQR(key, newData[key]);
+                    
+                    // Update admin panel inputs if they exist
+                    const adminInput = document.getElementById(`admin-${key}`);
+                    if (adminInput) adminInput.value = newData[key] || '링크 없음';
+                }
+            });
+            
+            if (newData.gemPrompt !== currentData.gemPrompt) {
+                document.getElementById('gem-prompt').textContent = newData.gemPrompt;
+            }
+            if (newData.marqueePrompt !== currentData.marqueePrompt) {
+                document.getElementById('marquee-prompt').textContent = newData.marqueePrompt;
+            }
+        }
+
+        function copyPrompt(elementId, event) {
+            const textToCopy = document.getElementById(elementId).textContent;
+            
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            // 스크롤 튀는 현상 방지
+            tempTextArea.style.top = "0";
+            tempTextArea.style.left = "0";
+            tempTextArea.style.position = "fixed";
+            document.body.appendChild(tempTextArea);
+            
+            tempTextArea.focus();
+            tempTextArea.select();
+            
+            try {
+                // 구형 iframe 환경에서도 작동하도록 execCommand 사용
+                document.execCommand('copy');
+                
+                // 복사 성공 시 버튼 UI 피드백
+                const btn = event.currentTarget;
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i><span class="text-emerald-400 font-bold">복사완료</span>';
+                btn.classList.add('border-emerald-500/50', 'bg-emerald-900/20');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('border-emerald-500/50', 'bg-emerald-900/20');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Simulator Logic
+        document.getElementById('signText').addEventListener('input', (e) => {
+            document.getElementById('marqueeText').textContent = e.target.value || '\u00A0';
+        });
+        document.getElementById('bgColor').addEventListener('input', (e) => {
+            document.getElementById('appScreen').style.backgroundColor = e.target.value;
+        });
+        document.getElementById('textColor').addEventListener('input', (e) => {
+            document.getElementById('marqueeText').style.color = e.target.value;
+        });
+
+        // Admin Modal Logic
+        const authModal = document.getElementById('adminAuthModal');
+        const dashModal = document.getElementById('adminDashModal');
+        const authBox = document.getElementById('authBox');
+        const dashBox = document.getElementById('dashBox');
+
+        function openAdminAuth() {
+            authModal.classList.remove('hidden');
+            setTimeout(() => {
+                authModal.classList.remove('opacity-0');
+                authBox.classList.remove('scale-95');
+                document.getElementById('pinInput').focus();
+            }, 10);
+            document.getElementById('pinError').classList.add('hidden');
+            document.getElementById('pinInput').value = '';
+        }
+
+        function verifyPin() {
+            const input = document.getElementById('pinInput').value;
+            if (input === currentData.adminPin) {
+                // Success
+                authModal.classList.add('opacity-0');
+                authBox.classList.add('scale-95');
+                setTimeout(() => {
+                    authModal.classList.add('hidden');
+                    openAdminDash();
+                }, 300);
+            } else {
+                // Fail
+                document.getElementById('pinError').classList.remove('hidden');
+                authBox.classList.add('animate-pulse');
+                setTimeout(() => authBox.classList.remove('animate-pulse'), 500);
+            }
+        }
+
+        function openAdminDash() {
+            dashModal.classList.remove('hidden');
+            setTimeout(() => {
+                dashModal.classList.remove('opacity-0');
+                dashBox.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModals() {
+            authModal.classList.add('opacity-0');
+            authBox.classList.add('scale-95');
+            dashModal.classList.add('opacity-0');
+            dashBox.classList.add('scale-95');
+            
+            setTimeout(() => {
+                authModal.classList.add('hidden');
+                dashModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Handle Enter key for PIN
+        document.getElementById('pinInput').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') verifyPin();
+        });
+
+        let zoomedQR = null;
+
+        function openQRModal(id, title) {
+            const modal = document.getElementById('qrZoomModal');
+            const box = document.getElementById('qrZoomBox');
+            const titleEl = document.getElementById('qrZoomTitle');
+            const scanLine = document.getElementById('scanLine');
+            const link = currentData[id];
+            
+            titleEl.textContent = title;
+            
+            // Generate a higher resolution QR code for the modal
+            if (!zoomedQR) {
+                zoomedQR = new QRious({
+                    element: document.getElementById('qr-zoomed'),
+                    size: 800, // Very high resolution for large screens
+                    value: link || 'https://google.com',
+                    backgroundAlpha: 0,
+                    foreground: '#1e293b' // Dark slate for max contrast
+                });
+            } else {
+                zoomedQR.value = link || 'https://google.com';
+            }
+            
+            // Show modal and start animations
+            modal.classList.remove('hidden');
+            scanLine.classList.remove('hidden');
+            
+            // Slight delay to allow CSS transitions to trigger
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeQRModal() {
+            const modal = document.getElementById('qrZoomModal');
+            const box = document.getElementById('qrZoomBox');
+            const scanLine = document.getElementById('scanLine');
+            
+            modal.classList.add('opacity-0');
+            box.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                scanLine.classList.add('hidden'); // Stop animation when hidden
+            }, 300);
+        }
+
+        // Initialize App
+        window.onload = function() {
+            // First fetch immediately
+            syncData();
+            // Then poll every 5 seconds
+            setInterval(syncData, 5000);
+        };
+    </script>
+</body>
+</html>
